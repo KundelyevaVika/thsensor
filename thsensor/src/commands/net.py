@@ -1,214 +1,127 @@
 import sys
-from .base import BaseCommand
-from constants import ALIAS_WIFI
-import network
 import time
+import network
+from constants import ALIAS_WIFI
+from .base import BaseCommand
 
 
 class Net(BaseCommand):
     name = 'net'
     description = 'Manage network interface.'
 
+    def scan(self):
+        wifi = self.context.devices.get(ALIAS_WIFI)
+        if not wifi.active():
+            wifi.active(True)
+        # fr scan all available networks by one command (omg)
+        return wifi.scan()
+
+    def connect(self, ssid, password):
+        wifi = self.context.devices.get(ALIAS_WIFI)
+        if not wifi.active():
+            wifi.active(True)
+        wifi.connect(ssid, password)
+
+        # try to connect
+        timeout = 10
+        if self.context.settings is not None:
+            timeout = self.context.settings.wifi.timeout
+        start = time.time()
+        while not wifi.isconnected() and wifi.status() == network.STAT_CONNECTING:
+            if time.time() - start > timeout:
+                return "Error: Connection timed out."
+            time.sleep(0.5)
+
+        status = wifi.status()
+        if status == network.STAT_GOT_IP:
+            return wifi.ifconfig()
+        elif status == network.STAT_WRONG_PASSWORD:
+            return "Error: Wrong password."
+        elif status == network.STAT_NO_AP_FOUND:
+            return "Error: Network not found."
+        else:
+            return "Error: Failed to connect."
+
+    def disconnect(self):
+        wifi = self.context.devices.get(ALIAS_WIFI)
+        if wifi.isconnected():
+            wifi.disconnect()
+            return True
+        return False
+
+    def deactivate(self):
+        wifi = self.context.devices.get(ALIAS_WIFI)
+        wifi.active(False)
+
+    def stat(self):
+        wifi = self.context.devices.get(ALIAS_WIFI)
+        import ubinascii
+        # get mac-address
+        mac = ubinascii.hexlify(wifi.config('mac'), ':').decode()
+        return {
+            'active': wifi.active(),
+            'status': wifi.status(),
+            'mac': mac,
+            'isconnected': wifi.isconnected(),
+            'ifconfig': wifi.ifconfig() if wifi.isconnected() else None,
+            'ssid': wifi.config('ssid') if wifi.isconnected() else None
+        }
+
     def __call__(self, params: list, out=sys.stdout) -> None:
         if not params:
-            print('Error: Wrong usage.', file=out)
+            print("Error: Wrong usage.", file=out)
             return
 
-        # first - subcommand, other - para  meters
-        subcommand = params[0]
-        arguments = params[1:]
-        # uses methods from class CYW43439
-        self.wifi = self.context.devices.get(ALIAS_WIFI)
+        subcmd = params[0]
 
-        if subcommand == 'scan':
-            self.scan(arguments, out)
-        elif subcommand == 'connect':
-            self.connect(arguments, out)
-        elif subcommand == 'disconnect':
-            self.disconnect(arguments, out)
-        elif subcommand == 'deactivate':
-            self.deactivate(arguments, out)
-        elif subcommand == 'stat':
-            self.stat(arguments, out)
-        else:
-            print('Error: Wrong usage.', file=out)
+        if subcmd == 'scan':
+            print(f"{'SSID':<32} {'CH':>3} {'RSSI':>5}  {'SECURITY'}", file=out)
+            print("-" * 60, file=out)
+            for net in self.scan():
+                # if network is hidden, net[0] has empty str
+                ssid = net[0].decode() if net[0] else "(hidden)"
+                ch = net[2]
+                rssi = net[3]
+                sec_raw = net[4]
+                # WPA - Wi-Fi Protected Access
+                sec = "open" if sec_raw == 0 else "WPA/WPA2"
+                print(f"{ssid:<32} {ch:>3} {rssi:>5}  {sec}", file=out)
 
-    def scan(self, params, out):
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        try:
-            self.wifi.active(True)
-            networks = self.wifi.scan()
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-            return
-
-        print(f'{"SSID":32}  {"CH":>3}  {"RSSI":>5}  SECURITY', file=out)
-        print('-' * 58, file=out)
-
-        for item in networks:
-            ssid = item[0].decode() if item[0] else '(hidden)'
-            channel = item[2]
-            rssi = item[3]
-            security = item[4]
-
-            if security & 2 and security & 4:
-                label = 'WPA/WPA2'
-            elif security & 4:
-                label = 'WPA2'
-            elif security & 2:
-                label = 'WPA'
-            elif security & 1:
-                label = 'WEP'
-            elif security == 0:
-                label = 'open'
+        elif subcmd == 'connect':
+            if len(params) != 3:
+                print("Error: Wrong usage.", file=out)
+                return
+            print(f"Connecting to {params[1]}...", file=out)
+            res = self.connect(params[1], params[2])
+            if isinstance(res, tuple):
+                print(f"SSID      : {params[1]}", file=out)
+                print(f"IP        : {res[0]}", file=out)
+                print(f"Mask      : {res[1]}", file=out)
+                print(f"Gateway   : {res[2]}", file=out)
+                print(f"DNS       : {res[3]}", file=out)
             else:
-                label = 'unknown'
+                print(res, file=out)
 
-            print(
-                f'{ssid:32}  {channel:3}  {rssi:5}  {label}',
-                file=out,
-            )
+        elif subcmd == 'disconnect':
+            if self.disconnect():
+                print("Disconnecting from network...", file=out)
+            else:
+                print("Error: Not connected.", file=out)
 
-    def connect(self, params, out):
-        if len(params) != 2:
-            print('Error: Wrong usage.', file=out)
-            return
+        elif subcmd == 'deactivate':
+            self.deactivate()
+            print("Deactivating interface.", file=out)
 
-        if self.context.settings is None:
-            print('Error: Settings not loaded.', file=out)
-            return
-
-        ssid, password = params
-        timeout_ms = self.context.settings.wifi.timeout * 1000
-
-        print(f'Connecting to {ssid}...', file=out)
-
-        try:
-            self.wifi.active(True)
-            self.wifi.disconnect()
-
-            started_at = time.ticks_ms()
-            self.wifi.connect(ssid, password)
-
-            # try again and again
-            while not self.wifi.isconnected():
-                status = self.wifi.status()
-
-                if status == network.STAT_WRONG_PASSWORD:
-                    self.wifi.disconnect()
-                    print('Error: Wrong password.', file=out)
-                    return
-
-                if status == network.STAT_NO_AP_FOUND:
-                    self.wifi.disconnect()
-                    print('Error: Network not found.', file=out)
-                    return
-
-                if status == network.STAT_CONNECT_FAIL:
-                    self.wifi.disconnect()
-                    print('Error: Connection failed.', file=out)
-                    return
-
-                if time.ticks_diff(time.ticks_ms(), started_at) >= timeout_ms:
-                    self.wifi.disconnect()
-                    print('Error: Connection timed out.', file=out)
-                    return
-
-                time.sleep_ms(100)
-
-            # read parameters
-            ip, mask = self.wifi.ipconfig('addr4')
-            gateway = self.wifi.ipconfig('gw4')
-            dns = network.ipconfig('dns')
-
-            print(f'SSID      : {ssid}', file=out)
-            print(f'IP        : {ip}', file=out)
-            print(f'Mask      : {mask}', file=out)
-            print(f'Gateway   : {gateway}', file=out)
-            print(f'DNS       : {dns}', file=out)
-
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-
-    def disconnect(self, params, out):
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        try:
-            if not self.wifi.isconnected():
-                print('Error: Not connected.', file=out)
-                return
-
-            print('Disconnecting from network...', file=out)
-            self.wifi.disconnect()
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-
-    def deactivate(self, params, out):
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        try:
-            if not self.wifi.active():
-                print('Interface is already deactivated.', file=out)
-                return
-
-            self.wifi.deinit()
-            print('Deactivating interface.', file=out)
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-
-    def stat(self, params, out):
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        try:
-            active = self.wifi.active()
-            status = self.wifi.status()
-
-            status_names = {
-                network.STAT_IDLE: 'idle',
-                network.STAT_CONNECTING: 'connecting',
-                network.STAT_GOT_IP: 'connected',
-                network.STAT_WRONG_PASSWORD: 'wrong password',
-                network.STAT_NO_AP_FOUND: 'no AP found',
-                network.STAT_CONNECT_FAIL: 'connection failed',
-            }
-
-            status_text = status_names.get(status, str(status))
-            # mac address of pico
-            mac = self.wifi.config('mac')
-            # make normal str from mac bytes
-            mac_text = ':'.join(f'{byte:02x}' for byte in mac)
-
-            active_text = 'yes' if active else 'no'
-            print(f'Active    : {active_text}', file=out)
-            print(f'Status    : {status_text}', file=out)
-            print(f'MAC       : {mac_text}', file=out)
-
-            if not self.wifi.isconnected():
-                return
-
-            ssid = self.wifi.config('ssid')
-            channel = self.wifi.config('channel')
-            rssi = self.wifi.status('rssi')
-            ip, mask = self.wifi.ipconfig('addr4')
-            gateway = self.wifi.ipconfig('gw4')
-            dns = network.ipconfig('dns')
-
-            print(f'SSID      : {ssid}', file=out)
-            print(f'Channel   : {channel}', file=out)
-            print(f'RSSI      : {rssi} dBm', file=out)
-            print(f'IP        : {ip}', file=out)
-            print(f'Mask      : {mask}', file=out)
-            print(f'Gateway   : {gateway}', file=out)
-            print(f'DNS       : {dns}', file=out)
-
-        except Exception as error:
-            print(f'Error: {error}', file=out)
+        elif subcmd == 'stat':
+            s = self.stat()
+            print(f"Active    : {'yes' if s['active'] else 'no'}", file=out)
+            print(f"Status    : {s['status']}", file=out)
+            print(f"MAC       : {s['mac']}", file=out)
+            if s['isconnected']:
+                print(f"SSID      : {s['ssid']}", file=out)
+                print(f"IP        : {s['ifconfig'][0]}", file=out)
+                print(f"Mask      : {s['ifconfig'][1]}", file=out)
+                print(f"Gateway   : {s['ifconfig'][2]}", file=out)
+                print(f"DNS       : {s['ifconfig'][3]}", file=out)
+        else:
+            print("Error: Wrong usage.", file=out)

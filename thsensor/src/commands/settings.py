@@ -1,185 +1,96 @@
-# change vars values is Settings class
-
 import sys
-from .base import BaseCommand
 import json
-import errno
 from constants import SETTINGS_FILE
-from models.settings import Settings as SettingsModel
+from models.settings import Settings
+from .base import BaseCommand
 
 
-class Settings(BaseCommand):
+class SettingsCmd(BaseCommand):
     name = 'settings'
     description = 'Manage user settings.'
 
-    usage = (
-        ('settings show', 'Show all settings.'),
-        ('settings get <key>', 'Get a setting, e.g. wifi.timeout.'),
-        ('settings set <key> <value>', 'Change a setting in memory.'),
-        ('settings save', 'Save current settings to file.'),
-        ('settings load', 'Load settings and discard unsaved changes.'),
-    )
-
     def __call__(self, params: list, out=sys.stdout) -> None:
+        if self.context.settings is None:
+            self.context.settings = Settings()
         if not params:
-            print('Error: Wrong usage.', file=out)
+            print("Error: Wrong usage.", file=out)
             return
 
-        subcommand = params[0]
-        arguments = params[1:]
+        subcmd = params[0]
 
-        if subcommand == 'show':
-            self.show(arguments, out)
-        elif subcommand == 'get':
-            self.get(arguments, out)
-        elif subcommand == 'set':
-            self.set(arguments, out)
-        elif subcommand == 'save':
-            self.save(arguments, out)
-        elif subcommand == 'load':
-            self.load(arguments, out)
-        else:
-            print('Error: Wrong usage.', file=out)
+        # print all existing settings
+        if subcmd == 'show':
+            print(json.dumps(self.context.settings.model_dump()), file=out)
 
-    def show(self, params, out):
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        if self.context.settings is None:
-            print('Error: Settings not loaded.', file=out)
-            return
-
-        # load settings in var
-        data = self.context.settings.model_dump()
-
-        # print settings
-        for key, value in data.items():
-            if isinstance(value, dict):
-                print(f'{key}:', file=out)
-                # to print wifi properly
-                for nested_key, nested_value in value.items():
-                    print(f'  {nested_key}: {json.dumps(nested_value)}', file=out)
-            else:
-                print(f'{key}: {json.dumps(value)}', file=out)
-
-    def get(self, params, out):
-        # only one key to get
-        if len(params) != 1:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        if self.context.settings is None:
-            print('Error: Settings not loaded.', file=out)
-            return
-
-        key = params[0]
-        # turn settings into dictionary
-        value = self.context.settings.model_dump()
-
-        # splits into 'wifi', 'ssid' etc.
-        for part in key.split('.'):
-            if not isinstance(value, dict) or part not in value:
-                print(f'Error: Key "{key}" not found.', file=out)
+        elif subcmd == 'get':
+            if len(params) != 2:
+                print("Error: Wrong usage.", file=out)
                 return
-            value = value[part]
+            # split and create a list of parameters
+            # parameters have its own hierarchy f.e. wifi->ssid->smth else....
+            keys = params[1].split('.')
+            # whole settings object - start point to search
+            val = self.context.settings
+            try:
+                # go till the last word of user's input f.e. if wifi.ssid - then the last is ssid
+                for key in keys:
+                    val = getattr(val, key)
+                # if it's complicated object
+                if hasattr(val, '__dict__'):
+                    # convert and print a list
+                    print(json.dumps(val.model_dump()), file=out)
+                else:
+                    print(val, file=out)
+            except AttributeError:
+                print(f'Error: Key "{params[1]}" not found.', file=out)
 
-        # in wifi
-        if isinstance(value, dict):
-            # print all components
-            for nested_key, nested_value in value.items():
-                print(f'{nested_key}: {json.dumps(nested_value)}', file=out)
-        elif value is None:
-            print('null', file=out)
-        else:
-            print(value, file=out)
-
-    def set(self, params, out):
-        # should be 2 keys f.e. wifi.timeout 15
-        if len(params) != 2:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        if self.context.settings is None:
-            print('Error: Settings not loaded.', file=out)
-            return
-
-        key, raw_value = params
-        parts = key.split('.')
-        value = self.context.settings.model_dump()
-
-        # Проверяем путь и находим текущее значение.
-        for part in parts:
-            # if not dictionary or if dictionary exists but there's no such key in it
-            if not isinstance(value, dict) or part not in value:
-                print(f'Error: Key "{key}" not found.', file=out)
+        elif subcmd == 'set':
+            if len(params) != 3:
+                print("Error: Wrong usage.", file=out)
                 return
-            value = value[part]
+            keys = params[1].split('.')
+            val = self.context.settings
+            try:
+                # go to one before last of user's words (because we'll change last one)
+                for key in keys[:-1]:
+                    val = getattr(val, key)
+                last_key = keys[-1]
+                # check if user called nonexistent setting f.e. wifi.apple
+                # hasattr checks by parameter's name - so it's ok to give user's input
+                if not hasattr(val, last_key):
+                    print(f'Error: Key "{params[1]}" not found.', file=out)
+                    return
+                current_val = getattr(val, last_key)
+                # if it's a complicated object
+                if hasattr(current_val, '__dict__'):
+                    print(f'Error: "{params[1]}" is a section, not a value.', file=out)
+                    return
 
-        if isinstance(value, dict):
-            print(f'Error: "{key}" is a section, not a value.', file=out)
-            return
+                # cast and set
+                new_val = type(current_val)(params[2]) if current_val is not None else params[2]
+                setattr(val, last_key, new_val)
+                print(f"{params[1]} = {new_val}", file=out)
+            except AttributeError:
+                print(f'Error: Key "{params[1]}" not found.', file=out)
+            except ValueError as e:
+                print(f"Error: {e}", file=out)
 
-        # go deeper in settings in each iteration
-        target = self.context.settings
-        for part in parts[:-1]:
-            target = getattr(target, part)
+        elif subcmd == 'load':
+            try:
+                with open(SETTINGS_FILE, 'r') as f:
+                    self.context.settings = Settings(**json.load(f))
+                print("Settings loaded.", file=out)
+            except OSError:
+                print("Error: Settings file not found.", file=out)
+            except Exception as e:
+                print(f"Error: {e}", file=out)
 
-        try:
-            # turn str into correct data type
-            new_value = raw_value if value is None else type(value)(raw_value)
-            setattr(target, parts[-1], new_value)
-        except (ValueError, TypeError) as error:
-            # use errors from settings file
-            print(f'Error: {error}', file=out)
-            return
-
-        print(f'{key} = {new_value}', file=out)
-
-    def save(self, params, out):
-        # no parameters
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        if self.context.settings is None:
-            print('Error: Settings not loaded.', file=out)
-            return
-
-        try:
-            data = self.context.settings.model_dump()
-            # with - works with files and closes them automatically
-            with open(SETTINGS_FILE, 'w') as file:
-                # write in file current settings
-                json.dump(data, file)
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-            return
-
-        print('Settings saved.', file=out)
-
-    def load(self, params, out):
-        # no parameters
-        if params:
-            print('Error: Wrong usage.', file=out)
-            return
-
-        # change current settings only if file with settings already exists
-        try:
-            with open(SETTINGS_FILE) as file:
-                data = json.load(file)
-            # ** - unpacks dictionary into keyword arguments
-            new_settings = SettingsModel(**data)
-        except OSError as error:
-            if error.args and error.args[0] == errno.ENOENT:
-                print('Error: Settings file not found.', file=out)
-            else:
-                print(f'Error: {error}', file=out)
-            return
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-            return
-
-        # change settings
-        self.context.settings = new_settings
-        print('Settings loaded.', file=out)
+        elif subcmd == 'save':
+            try:
+                with open(SETTINGS_FILE, 'w') as f:
+                    json.dump(self.context.settings.model_dump(), f)
+                print("Settings saved.", file=out)
+            except Exception as e:
+                print(f"Error: {e}", file=out)
+        else:
+            print("Error: Wrong usage.", file=out)

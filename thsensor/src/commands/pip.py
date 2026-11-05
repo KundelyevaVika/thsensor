@@ -1,6 +1,7 @@
 import sys
-from .base import BaseCommand
+import mip
 from constants import ALIAS_WIFI
+from .base import BaseCommand
 
 
 class Pip(BaseCommand):
@@ -9,24 +10,19 @@ class Pip(BaseCommand):
 
     def __call__(self, params: list, out=sys.stdout) -> None:
         if len(params) != 2 or params[0] != 'install':
-            print('Error: Wrong usage.', file=out)
+            print("Error: Wrong usage.", file=out)
             return
 
-        # need wifi to install packages
         wifi = self.context.devices.get(ALIAS_WIFI)
-        if wifi is None or not wifi.isconnected():
-            print('Error: Not connected.', file=out)
+        if not wifi or not wifi.isconnected():
+            print("Error: Not connected.", file=out)
             return
 
-        # take package name
-        package = params[1]
-        print(f'Installing {package}...', file=out)
-
+        pkg = params[1]
+        print(f"Installing {pkg}...", file=out)
         try:
-            import mip
-            mip.install(package)
-        except Exception as error:
-            print(f'Error: {error}', file=out)
-            return
-
-        print('Done.', file=out)
+            # mip installs from the name of a package
+            mip.install(pkg)
+            print("Done.", file=out)
+        except Exception as e:
+            print(f"Error installing {pkg}: {e}", file=out)

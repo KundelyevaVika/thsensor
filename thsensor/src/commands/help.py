@@ -5,29 +5,31 @@ from .base import BaseCommand
 class Help(BaseCommand):
     name = 'help'
     description = 'Show usage of a given command.'
+
     usage = (
         ('help <cmd>', 'Show usage of the command <cmd>.'),
     )
 
     def __call__(self, params: list, out=sys.stdout) -> None:
         if len(params) != 1:
-            print('Wrong number of parameters.', file=out)
-            self._show(self, out)
+            print("Wrong number of parameters.", file=out)
+            print("help: Show usage of a given command.", file=out)
+            print("Usage:", file=out)
+            print("  help <cmd>                     Show usage of the command <cmd>.", file=out)
             return
 
-        parser = self.context.parser
-        if params[0] not in parser:
-            print('Command not found.', file=out)
+        cmd_name = params[0]
+        # check if command is in parser
+        if cmd_name not in self.context.parser:
+            print("Command not found.", file=out)
             return
 
-        self._show(parser[params[0]], out)
+        # take out from parser by name
+        cmd = self.context.parser[cmd_name]
+        print(f"{cmd.name}: {cmd.description}", file=out)
 
-    # just reg func, don't need vars from this class
-    @staticmethod
-    def _show(cmd, out):
-        print(f'{cmd.name}: {cmd.description}', file=out)
-        if cmd.usage:
-            print('Usage:', file=out)
-            # check if there are several descriptions
-            for usage, desc in cmd.usage:
-                print(f'  {usage:<30} {desc}', file=out)
+        # if has usage
+        if hasattr(cmd, 'usage') and cmd.usage:
+            print("Usage:", file=out)
+            for usage_example, desc in cmd.usage:
+                print(f"  {usage_example:<30} {desc}", file=out)

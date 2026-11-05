@@ -1,35 +1,30 @@
-import machine
 import sys
+import machine
 from .base import BaseCommand
-from constants import ALIAS_SERVICE_BTN
-from states.factory_reset import FactoryReset
 
 
 class Reset(BaseCommand):
     name = 'reset'
-    description = 'Reset the device or restore factory settings.'
+    description = 'Reset the device (soft or hard).'
+
     usage = (
         ('reset soft', 'Soft reset.'),
         ('reset hard', 'Hard reset.'),
-        ('reset factory', 'Restore factory settings.'),
     )
 
     def __call__(self, params: list, out=sys.stdout) -> None:
-        if len(params) != 1 or params[0] not in ('soft', 'hard', 'factory'):
-            print('Error: Wrong usage.', file=out)
-            print(f"Type 'help {self.name}' for usage.", file=out)
+        if not params:
+            print("Error: Specify 'soft' or 'hard'.", file=out)
             return
 
-        btn = self.context.devices.get(ALIAS_SERVICE_BTN)
-        if btn.is_pressed():
-            print('SVC_PIN is still grounded, disconnect it first.', file=out)
-            return
-
-        if params[0] == 'soft':
+        mode = params[0]
+        if mode == 'soft':
+            # soft reset
+            print("Performing soft reset...", file=out)
             machine.soft_reset()
-        elif params[0] == 'hard':
+        elif mode == 'hard':
+            # hard reset
+            print("Performing hard reset...", file=out)
             machine.reset()
-        # if 'factory', then factory reset from factory_reset state
         else:
-            print('Restoring factory settings...', file=out)
-            FactoryReset(self.context).exec()
+            print("Error: Unknown reset mode.", file=out)

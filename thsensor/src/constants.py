@@ -1,3 +1,6 @@
+# device
+DEVICE_TYPE     = 'thsensor'  # type of the device (e.g. default prefix of MQTT topics)
+
 # pins configuration
 DHT_PIN         = 3
 BTN_PIN         = 20
@@ -23,6 +26,7 @@ SALT_FILE       = DATA_FOLDER + '.salt'
 
 # device aliases
 ALIAS_WIFI        = 'wifi'
+ALIAS_AP          = 'ap'
 ALIAS_DIAG_LED    = 'diag_led'
 ALIAS_CONTROL_BTN = 'control_btn'
 ALIAS_SERVICE_BTN = 'service_btn'
@@ -35,3 +39,6 @@ ALIAS_SERIAL      = 'serial'
 # durations
 SHORT_PRESS_DURATION = 2 * 1000
 LONG_PRESS_DURATION  = 6 * 1000
+
+# mqtt
+MQTT_KEEPALIVE = 60  # seconds; the broker publishes the last will after ~1.5x without a message

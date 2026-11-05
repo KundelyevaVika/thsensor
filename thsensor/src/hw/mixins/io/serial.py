@@ -23,6 +23,10 @@ class SerialMixin(io.IOBase):
         line = port.input('> ')
     """
 
+    # line ending used on the serial line (CR LF, the standard for terminals);
+    # a device may override it, e.g. newline = b'\n'
+    newline = b'\r\n'
+
     def read(self, n: int) -> bytes:
         """Read up to n bytes from the serial line.
 
@@ -62,7 +66,8 @@ class SerialMixin(io.IOBase):
 
         Built on read(), write() and any(), so every serial device gets it
         for free. The line ends with Enter (CR or LF); Backspace and Delete
-        remove the last character. The method blocks until the line ends.
+        remove the last character. The method blocks until the line ends;
+        the end of the line is echoed as newline.
 
         Args:
             prompt: Text written to the serial line before reading.
@@ -81,7 +86,7 @@ class SerialMixin(io.IOBase):
             char = self.read(1)
 
             if char in (b'\r', b'\n'):
-                self.write(b'\r\n')
+                self.write(self.newline)
                 return buffer.decode()
 
             if char in (b'\x08', b'\x7f'):

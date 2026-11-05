@@ -1,21 +1,18 @@
 import sys
 from .base import BaseCommand
 
-
 class Devices(BaseCommand):
     name = 'devices'
     description = 'List registered devices.'
 
     def __call__(self, params: list, out=sys.stdout) -> None:
-        # in each device print its description
+        # manager has iterator
         for i, device in enumerate(self.context.devices):
             info = device.info()
-            # join glues parts in one str
-            aliases = ', '.join(info['aliases'])
-            pins = ', '.join(f'{k}={v}' for k, v in info['pins'].items())
-            capabilities = ', '.join(info['capabilities'])
-
-            print(f"[{i}] {info['name']} ({aliases})", file=out)
+            print(f"[{i}] {info['name']} ({', '.join(info['aliases'])})", file=out)
             print(f"  description : {info['description']}", file=out)
-            print(f"  pins        : {pins}", file=out)
-            print(f"  capabilities: {capabilities}", file=out)
+            # print pins
+            pins_str = ', '.join([f"{k}={v}" for k, v in info['pins'].items()])
+            print(f"  pins        : {pins_str}", file=out)
+            # print mixins
+            print(f"  capabilities: {', '.join(info['capabilities'])}", file=out)

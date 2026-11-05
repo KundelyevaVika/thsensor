@@ -1,3 +1,6 @@
+import sys
+
+
 class BaseCommand:
     """Base class for all service terminal commands.
 
@@ -15,8 +18,9 @@ class BaseCommand:
                 ('blink', 'Blinks the LED once'),
             )
 
-            def __call__(self, params: list) -> None:
+            def __call__(self, params: list, out=sys.stdout) -> None:
                 self.context.devices.get(WS2812B).toggle()
+                print('LED toggled.', file=out)
     """
 
     name: str
@@ -30,22 +34,15 @@ class BaseCommand:
         """
         self.context = context
 
-    def __call__(self, params: list):
+    def __call__(self, params: list, out=sys.stdout) -> None:
         """Execute the command.
 
         Args:
             params: List of string arguments passed to the command.
+            out: Stream the command writes its output to (an object with
+                a `write()` method, e.g. UART). Defaults to `sys.stdout`.
 
         Raises:
             NotImplementedError: If the subclass does not implement this method.
         """
         raise NotImplementedError()
-
-    def __str__(self):
-        """Return a human-readable description or usage information."""
-        if self.usage is None:
-            return f'{self.name}: {self.description}'
-        lines = ['Usage:']
-        for option, description in self.usage:
-            lines.append(f'  {option:30} {description}')
-        return '\n'.join(lines)

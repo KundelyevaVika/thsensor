@@ -20,7 +20,7 @@ class BaseState:
                 return Sleep(self.context)
     """
 
-    name: str = None
+    name: str | None = None
 
     def __init__(self, context):
         """
@@ -35,7 +35,7 @@ class BaseState:
         """Called once when the state machine transitions into this state."""
         pass
 
-    def exec(self) -> BaseState:
+    def exec(self) -> BaseState | None:
         """Called repeatedly while this state is active.
 
         Returns:

@@ -6,6 +6,7 @@ class Color:
     BLUE = (0, 0, 255)
     ORANGE = (255, 165, 0)
     PURPLE = (128, 0, 128)
+    CYAN = (0, 255, 255)
 
 
 class ColorlightMixin:

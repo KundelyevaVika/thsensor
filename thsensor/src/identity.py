@@ -1,0 +1,1 @@
+DEVICE_ID = 'vk677bf'

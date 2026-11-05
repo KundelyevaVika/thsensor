@@ -1,26 +1,15 @@
-from states.base import BaseState
-from states.connect_network import ConnectNetwork
-from constants import (ALIAS_TEMP, ALIAS_HUMIDITY)
+from .base import BaseState
+from commands.measure import Measure
+from .connect_network import ConnectNetwork
 
 class Measurement(BaseState):
-
-
-    def enter(self):
-        print(">> Entering state MEASUREMENT")
-        pass
-
-    def exit(self):
-        print(">> Exiting state MEASUREMENT")
-        pass
-
     def exec(self):
-        # self.context.sensor.measure()
-        # temperature = self.context.sensor.temperature()
-        # humidity = self.context.sensor.humidity()
-
-        temperature = self.context.devices.get(ALIAS_TEMP).temperature()
-        humidity = self.context.devices.get(ALIAS_HUMIDITY).humidity()
-
-        print(f"Temperature: {temperature} °C | Humidity: {humidity} %")
+        # use func from command measure - DRY (don't repeat yourself)
+        # otherwise there would be 2 same codes - here and in measure.py. If in the future smth is changed,
+        # two codes will be needed to change, but by using methods of this command here (that has become
+        # more kind of an independent module than a basic command at this point), there's only one code
+        # having measurement logic
+        values = Measure(self.context).measure()
+        print(f"Temperature: {values['temperature']}°C | Humidity: {values['humidity']}%")
 
         return ConnectNetwork(self.context)
