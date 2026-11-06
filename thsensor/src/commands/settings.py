@@ -4,7 +4,6 @@ from constants import SETTINGS_FILE
 from models.settings import Settings
 from .base import BaseCommand
 
-
 class SettingsCmd(BaseCommand):
     name = 'settings'
     description = 'Manage user settings.'

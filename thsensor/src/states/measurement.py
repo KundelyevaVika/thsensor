@@ -10,6 +10,8 @@ class Measurement(BaseState):
         # more kind of an independent module than a basic command at this point), there's only one code
         # having measurement logic
         values = Measure(self.context).measure()
+        # save in a var so that PublishData could access
+        self.context.last_measurements = values
         print(f"Temperature: {values['temperature']}°C | Humidity: {values['humidity']}%")
 
         return ConnectNetwork(self.context)

@@ -11,6 +11,7 @@ from commands.net import Net
 from commands.pip import Pip
 from commands.rtc import RTC
 from commands.settings import SettingsCmd
+from commands.mqtt import MQTT
 
 
 class ServiceTerminal(BaseState):
@@ -34,6 +35,7 @@ class ServiceTerminal(BaseState):
         parser.register(Pip(self.context))
         parser.register(RTC(self.context))
         parser.register(SettingsCmd(self.context))
+        parser.register(MQTT(self.context))
 
     def exec(self):
         print('\r\n# Welcome to Service Terminal', file=self.serial)

@@ -2,6 +2,7 @@ from .base import BaseState
 from .disconnect_network import DisconnectNetwork
 from commands.net import Net
 from commands.rtc import RTC
+from commands.mqtt import MQTT
 
 
 class ConnectNetwork(BaseState):
@@ -18,6 +19,10 @@ class ConnectNetwork(BaseState):
 
         if isinstance(res, tuple):
             print("Connected to WiFi.")
+
+            # connect to broker
+            MQTT(self.context).connect()
+
             # according to the task, time should be synchronized
             try:
                 RTC(self.context).sync()

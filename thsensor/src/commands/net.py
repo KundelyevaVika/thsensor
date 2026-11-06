@@ -22,12 +22,14 @@ class Net(BaseCommand):
             wifi.active(True)
         wifi.connect(ssid, password)
 
-        # try to connect
         timeout = 10
         if self.context.settings is not None:
             timeout = self.context.settings.wifi.timeout
+
         start = time.time()
-        while not wifi.isconnected() and wifi.status() == network.STAT_CONNECTING:
+        # wait until get IP or error status < 0
+        # ждём, пока не получим IP или не случится ошибка (статус < 0)
+        while wifi.status() != network.STAT_GOT_IP and wifi.status() >= 0:
             if time.time() - start > timeout:
                 return "Error: Connection timed out."
             time.sleep(0.5)
@@ -40,7 +42,7 @@ class Net(BaseCommand):
         elif status == network.STAT_NO_AP_FOUND:
             return "Error: Network not found."
         else:
-            return "Error: Failed to connect."
+            return f"Error: Failed to connect (status {status})."
 
     def disconnect(self):
         wifi = self.context.devices.get(ALIAS_WIFI)
