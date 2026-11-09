@@ -1,0 +1,15 @@
+{% args title, items %}
+<!-- main page -->
+<!-- needs header.html -->
+{% include "header.html" title %}
+    <h1>{{ title }}</h1>
+    <table>
+        {% for name, value in items %}
+        <tr>
+            <th>{{ name }}</th>
+            <td>{{ value }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+<!-- needs footer.html -->
+{% include "footer.html" %}

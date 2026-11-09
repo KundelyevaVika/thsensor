@@ -25,7 +25,7 @@ class BaseCommand:
 
     name: str
     description: str
-    usage: tuple[str, str] = None
+    usage: tuple[tuple[str, str], ...] = None
 
     def __init__(self, context):
         """

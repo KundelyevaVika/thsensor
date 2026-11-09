@@ -7,7 +7,7 @@ class Telemetry(BaseModel):
 
     Example:
         Telemetry(dt='2026-10-26T07:05:00Z', metrics=[
-            Metric(dt='2026-10-26T07:00:00Z', name='humidity', value=70, units='%'),
+            Metric(dt='2026-10-26T07:00:00Z', name='humidity', value=70, units='%RH'),
         ])
     """
     dt: str = Field(type=str)  # time of sending (ISO 8601, UTC)

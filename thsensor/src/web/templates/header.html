@@ -1,0 +1,22 @@
+{% args title %}
+<!-- general header of every page, apply css -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/static/pico.min.css">
+    <title>{{ title }}</title>
+</head>
+<body>
+<main class="container">
+    <nav>
+        <ul>
+            <li><strong>{{ title }}</strong></li>
+        </ul>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/settings">Settings</a></li>
+        </ul>
+    </nav>

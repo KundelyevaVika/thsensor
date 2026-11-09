@@ -1,17 +1,27 @@
-from .base import BaseState
 from commands.measure import Measure
+from commands.rtc import RTC
+from exceptions import SensorError
+from .base import BaseState
 from .connect_network import ConnectNetwork
+from .sleep import Sleep
+
 
 class Measurement(BaseState):
     def exec(self):
-        # use func from command measure - DRY (don't repeat yourself)
-        # otherwise there would be 2 same codes - here and in measure.py. If in the future smth is changed,
-        # two codes will be needed to change, but by using methods of this command here (that has become
-        # more kind of an independent module than a basic command at this point), there's only one code
-        # having measurement logic
-        values = Measure(self.context).measure()
-        # save in a var so that PublishData could access
-        self.context.last_measurements = values
-        print(f"Temperature: {values['temperature']}°C | Humidity: {values['humidity']}%")
+        try:
+            # measure
+            values = Measure(self.context).measure()
+        except SensorError as ex:
+            print(f'Measurement failed: {ex}')
+            # go to Sleep if error
+            return Sleep(self.context)
 
+        # get time from rtc
+        values['dt'] = RTC(self.context).now()
+        # write measurement in terminal
+        print(f"Temperature: {values['temperature']}{values['symbol']} | "
+              f"Humidity: {values['humidity']}%")
+
+        # save time of measurement
+        self.context.measurement = values
         return ConnectNetwork(self.context)

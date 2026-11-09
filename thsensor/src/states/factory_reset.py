@@ -1,23 +1,23 @@
 import os
-import json
+
 import machine
-from constants import DATA_FOLDER, SETTINGS_FILE
-from models.settings import Settings
+
+from constants import SETTINGS_FILE
 from .base import BaseState
 
 
 class FactoryReset(BaseState):
+    def enter(self):
+        pass
+
     def exec(self):
-        # create folder if there isn't
         try:
-            os.stat(DATA_FOLDER)
+            os.remove(SETTINGS_FILE)
         except OSError:
-            os.mkdir(DATA_FOLDER)
+            # if file already doesn't exist
+            pass
 
-        # reset settings
-        settings = Settings()
-        with open(SETTINGS_FILE, 'w') as f:
-            json.dump(settings.model_dump(), f)
-
-        # hard reset
         machine.reset()
+
+    def exit(self):
+        pass

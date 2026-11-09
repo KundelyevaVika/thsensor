@@ -1,37 +1,45 @@
-from states.base import BaseState
-from states.disconnect_network import DisconnectNetwork
 from commands.mqtt import MQTT
+from commands.rtc import RTC
+from exceptions import MQTTError
 from models.metric import Metric
 from models.telemetry import Telemetry
-import time
+from .base import BaseState
+from .disconnect_network import DisconnectNetwork
 
 
 class PublishData(BaseState):
-    def enter(self) -> None:
-        pass
+    def exec(self):
+        # returns list
+        # {
+        #     'temperature': sensor.temperature(unit),
+        #     'celsius':     sensor.temperature(TemperatureUnit.METRIC),
+        #     'unit':        unit,
+        #     'symbol':      SYMBOLS[unit],
+        #     'humidity':    devices.get(ALIAS_HUMIDITY).humidity(),
+        # }
+        values = self.context.measurement
+        settings = self.context.settings
 
-    def exec(self) -> BaseState:
-        # last_measure has measured data from sensor. Value was given in Measurement class
-        values = getattr(self.context, 'last_measurements', None)
-        if values:
-            metrics = [
-                 # Metric - contains ONE measured value
-                Metric(name="temperature", value=values['temperature'], unit="°C"),
-                Metric(name="humidity", value=values['humidity'], unit="%")
-            ]
-            # Telemetry - "container" for all metrics together
-            telemetry = Telemetry(metrics=metrics)
+        # prepare data for sending
+        # Telemetry class is needed to check according to validators
+        # we could make suitable class for sending from the start, but then we wouldn't check
+        # correctness of the data we're sending
+        telemetry = Telemetry(
+            # time of sending measurement
+            dt=RTC(self.context).now(),
+            metrics=[
+                Metric(dt=values['dt'], name='temperature',
+                       value=values['celsius'], units='Cel'),
+                Metric(dt=values['dt'], name='humidity',
+                       value=values['humidity'], units='%RH'),
+            ],
+        )
 
-            topic = f"{self.context.settings.base_topic()}/data"
-            try:
-                # use MQTT command from dir commands
-                # telemetry.model_dump() - converts "container" of metrics into a Python list
-                MQTT(self.context).pub(topic, telemetry.model_dump())
-                print(f"Telemetry published to {topic}")
-            except Exception as e:
-                print(f"Failed to publish telemetry: {e}")
+        try:
+            # publish measurement
+            MQTT(self.context).pub(f'{settings.base_topic()}/data',
+                                   telemetry.model_dump())
+        except MQTTError as ex:
+            print(f'Publishing failed: {ex}')
 
         return DisconnectNetwork(self.context)
-
-    def exit(self) -> None:
-        pass

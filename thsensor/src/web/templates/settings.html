@@ -1,0 +1,70 @@
+{% args title, values, error %}
+<!-- settings page -->
+<!-- needs header.html -->
+{% include "header.html" title %}
+    <h1>{{ title }}</h1>
+    {% if error %}
+    <p><mark>{{ error }}</mark></p>
+    {% endif %}
+    <form method="post" action="/settings">
+        <fieldset>
+            <legend><strong>WiFi</strong></legend>
+            <label>SSID
+                <input type="text" name="wifi.ssid" value="{{ values['wifi.ssid'] }}" required>
+            </label>
+            <label>Password
+                <input type="password" name="wifi.password" placeholder="leave empty to keep">
+            </label>
+            <label>Timeout (s)
+                <input type="number" name="wifi.timeout" min="1" value="{{ values['wifi.timeout'] }}">
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend><strong>MQTT broker</strong></legend>
+            <div class="grid">
+                <label>Broker
+                    <input type="text" name="mqtt.broker" value="{{ values['mqtt.broker'] }}">
+                </label>
+                <label>Port
+                    <input type="number" name="mqtt.port" min="1" max="65535" value="{{ values['mqtt.port'] }}">
+                </label>
+            </div>
+            <div class="grid">
+                <label>Username
+                    <input type="text" name="mqtt.username" value="{{ values['mqtt.username'] }}">
+                </label>
+                <label>Password
+                    <input type="password" name="mqtt.password" placeholder="leave empty to keep">
+                </label>
+            </div>
+            <label>Topic prefix
+                <input type="text" name="mqtt.topic_prefix" value="{{ values['mqtt.topic_prefix'] }}">
+            </label>
+            <label>
+                <input type="checkbox" role="switch" name="mqtt.tls" {% if values['mqtt.tls'] %}checked{% endif %}>
+                Use TLS
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend><strong>Device</strong></legend>
+            <label>Units
+                <select name="units">
+                    {% for unit in ('metric', 'imperial', 'standard') %}
+                    <option value="{{ unit }}" {% if values['units'] == unit %}selected{% endif %}>{{ unit }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>NTP server
+                <input type="text" name="ntp.server" value="{{ values['ntp.server'] }}">
+            </label>
+            <label>Access point password
+                <input type="password" name="ap.password" minlength="8" placeholder="leave empty to keep">
+            </label>
+        </fieldset>
+
+        <button type="submit">Save and verify</button>
+    </form>
+<!-- needs footer.html -->
+{% include "footer.html" %}

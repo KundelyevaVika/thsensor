@@ -1,35 +1,55 @@
-from .base import BaseState
-from .disconnect_network import DisconnectNetwork
+from commands.mqtt import MQTT
 from commands.net import Net
 from commands.rtc import RTC
-from commands.mqtt import MQTT
+from exceptions import NetworkError, MQTTError
+from models.status import Status
+from .base import BaseState
+from .disconnect_network import DisconnectNetwork
+from .publish_data import PublishData
 
 
 class ConnectNetwork(BaseState):
-    def exec(self):
-        ssid = self.context.settings.wifi.ssid
-        pwd = self.context.settings.wifi.password
+    def enter(self):
+        pass
 
-        if not ssid:
-            print("WiFi is not configured.")
+    def exec(self):
+        settings = self.context.settings
+
+        # WiFi
+        if settings.wifi.ssid is None:
+            print('WiFi is not configured.')
+            return DisconnectNetwork(self.context)
+        try:
+            # connect using class
+            Net(self.context).connect(settings.wifi.ssid, settings.wifi.password)
+            print("Connected to WiFi")
+        except NetworkError as ex:
+            print(f'WiFi connection failed: {ex}')
             return DisconnectNetwork(self.context)
 
-        net_cmd = Net(self.context)
-        res = net_cmd.connect(ssid, pwd)
+        # synchronize time
+        rtc = RTC(self.context)
+        try:
+            rtc.sync()
+            print("Time was synchronized")
+        except NetworkError as ex:
+            print(f'Time not synchronized: {ex}')
 
-        if isinstance(res, tuple):
-            print("Connected to WiFi.")
+        mqtt = MQTT(self.context)
+        try:
+            mqtt.connect()
+            print("Connected to broker")
+            # get status and time it was announced
+            status = Status(dt=rtc.now(), status='online')
+            # publish status
+            mqtt.pub(f'{settings.base_topic()}/status', status.model_dump(),
+                     retain=True, qos=1)
+            print("Info was published")
+        except (NetworkError, MQTTError) as ex:
+            print(f'MQTT connection failed: {ex}')
+            return DisconnectNetwork(self.context)
 
-            # connect to broker
-            MQTT(self.context).connect()
+        return PublishData(self.context)
 
-            # according to the task, time should be synchronized
-            try:
-                RTC(self.context).sync()
-                print("Time synchronized.")
-            except Exception as e:
-                print(f"Time sync failed: {e}")
-        else:
-            print(res)
-
-        return DisconnectNetwork(self.context)
+    def exit(self):
+        pass

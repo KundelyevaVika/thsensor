@@ -1,27 +1,30 @@
-from machine import Pin
-from dht import DHT11
-from neopixel import NeoPixel
-from constants import DIAG_LED_PIN, BTN_PIN, DHT_PIN
+from time import ticks_ms
 from hw.manager import DeviceManager
-import time
 from parser import Parser
-from hw.manager import DeviceManager
-from models.settings import Settings, MQTT
 
 
 class Context:
-    # devices - name of parameters, DeviceManager - data type
     def __init__(self, devices: DeviceManager, initial_state):
-        self.devices = devices
-        # remember time of start for uptime command
-        self.started_at = time.ticks_ms()
-        # so that PublishData could get the measured values
-        self.last_measurements = None
-        self.parser = Parser()
-        self.state = initial_state(self)
-        self.settings: Settings | None = None
-        self.mqtt: MQTT | None = None
+        # all important vars of Device, aka "global" vars
 
+        # registered devices
+        self.devices = devices
+        # parser of commands
+        self.parser = Parser()
+        # initial time
+        self.started_at = ticks_ms()
+        # user's settings
+        self.settings = None
+        # mqtt client
+        self.mqtt = None
+        # last measurement
+        self.measurement = None
+        # settings's error
+        self.commissioning_error = None
+        # current state
+        self.state = initial_state(self)
+
+    # state machine
     def run(self):
         while self.state is not None:
             self.state.enter()

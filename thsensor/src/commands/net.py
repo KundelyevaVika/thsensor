@@ -1,129 +1,177 @@
 import sys
-import time
+from time import ticks_ms, ticks_diff, sleep_ms
+
 import network
+
 from constants import ALIAS_WIFI
+from exceptions import NetworkError
 from .base import BaseCommand
+
+STATUS = {
+    network.STAT_IDLE: 'idle',
+    network.STAT_CONNECTING: 'connecting',
+    network.STAT_GOT_IP: 'connected',
+    network.STAT_WRONG_PASSWORD: 'wrong password',
+    network.STAT_NO_AP_FOUND: 'no AP found',
+    network.STAT_CONNECT_FAIL: 'connection failed',
+}
+
+
+# turn number into security mask
+def security_name(mask: int) -> str:
+    # 1 = WEP, 2 = WPA, 4 = WPA2
+    if mask == 0:
+        return 'open'
+    wpa, wpa2 = mask & 2, mask & 4
+    if wpa and wpa2:
+        return 'WPA/WPA2'
+    if wpa2:
+        return 'WPA2'
+    if wpa:
+        return 'WPA'
+    if mask & 1:
+        return 'WEP'
+    return 'unknown'
 
 
 class Net(BaseCommand):
     name = 'net'
     description = 'Manage network interface.'
+    usage = (
+        ('net scan', 'Scan WiFi networks.'),
+        ('net connect <ssid> <password>', 'Connect to WiFi network.'),
+        ('net disconnect', 'Disconnect from network.'),
+        ('net deactivate', 'Turn off network interface.'),
+        ('net stat', 'Show interface status.'),
+    )
 
-    def scan(self):
-        wifi = self.context.devices.get(ALIAS_WIFI)
+    def _wifi(self):
+        return self.context.devices.get(ALIAS_WIFI)
+
+    # scan available networks
+    def scan(self) -> list:
+        wifi = self._wifi()
         if not wifi.active():
             wifi.active(True)
-        # fr scan all available networks by one command (omg)
-        return wifi.scan()
+        result = []
+        for ssid, bssid, channel, rssi, security, hidden in wifi.scan():
+            result.append({
+                'ssid': ssid.decode() or '(hidden)',
+                'channel': channel,
+                'rssi': rssi,
+                'security': security_name(security),
+            })
+        return result
 
-    def connect(self, ssid, password):
-        wifi = self.context.devices.get(ALIAS_WIFI)
-        if not wifi.active():
-            wifi.active(True)
+    def connect(self, ssid: str, password: str) -> dict:
+        settings = self.context.settings
+        timeout = settings.wifi.timeout if settings is not None else 10
+
+        wifi = self._wifi()
+        wifi.active(True)
+        # doesn't block program - connecting process is parallel
         wifi.connect(ssid, password)
 
-        timeout = 10
-        if self.context.settings is not None:
-            timeout = self.context.settings.wifi.timeout
+        start = ticks_ms()
+        while ticks_diff(ticks_ms(), start) < timeout * 1000:
+            status = wifi.status()
+            if status == network.STAT_GOT_IP:
+                return self.stat()
+            if status == network.STAT_WRONG_PASSWORD:
+                wifi.disconnect()
+                raise NetworkError('Wrong password.')
+            if status == network.STAT_NO_AP_FOUND:
+                wifi.disconnect()
+                raise NetworkError('Network not found.')
+            if status == network.STAT_CONNECT_FAIL:
+                wifi.disconnect()
+                raise NetworkError('Connection failed.')
+            sleep_ms(200)
 
-        start = time.time()
-        # wait until get IP or error status < 0
-        # ждём, пока не получим IP или не случится ошибка (статус < 0)
-        while wifi.status() != network.STAT_GOT_IP and wifi.status() >= 0:
-            if time.time() - start > timeout:
-                return "Error: Connection timed out."
-            time.sleep(0.5)
+        wifi.disconnect()
+        raise NetworkError('Connection timed out.')
 
-        status = wifi.status()
-        if status == network.STAT_GOT_IP:
-            return wifi.ifconfig()
-        elif status == network.STAT_WRONG_PASSWORD:
-            return "Error: Wrong password."
-        elif status == network.STAT_NO_AP_FOUND:
-            return "Error: Network not found."
-        else:
-            return f"Error: Failed to connect (status {status})."
+    def disconnect(self) -> None:
+        wifi = self._wifi()
+        if not wifi.isconnected():
+            raise NetworkError('Not connected.')
+        wifi.disconnect()
 
-    def disconnect(self):
-        wifi = self.context.devices.get(ALIAS_WIFI)
-        if wifi.isconnected():
-            wifi.disconnect()
-            return True
-        return False
+    def deactivate(self) -> None:
+        self._wifi().active(False)
 
-    def deactivate(self):
-        wifi = self.context.devices.get(ALIAS_WIFI)
-        wifi.active(False)
-
-    def stat(self):
-        wifi = self.context.devices.get(ALIAS_WIFI)
-        import ubinascii
-        # get mac-address
-        mac = ubinascii.hexlify(wifi.config('mac'), ':').decode()
-        return {
+    def stat(self) -> dict:
+        wifi = self._wifi()
+        mac = wifi.config('mac')
+        result = {
             'active': wifi.active(),
-            'status': wifi.status(),
-            'mac': mac,
-            'isconnected': wifi.isconnected(),
-            'ifconfig': wifi.ifconfig() if wifi.isconnected() else None,
-            'ssid': wifi.config('ssid') if wifi.isconnected() else None
+            'status': STATUS.get(wifi.status(), str(wifi.status())),
+            'mac': ':'.join(f'{b:02x}' for b in mac),
         }
+        if wifi.isconnected():
+            ip, mask, gateway, dns = wifi.ifconfig()
+            result.update({
+                'ssid': wifi.config('ssid'),
+                'channel': wifi.config('channel'),
+                'rssi': wifi.status('rssi'),
+                'ip': ip, 'mask': mask, 'gateway': gateway, 'dns': dns,
+            })
+        return result
+
+    def _print_connection(self, s, out):
+        print(f"SSID      : {s['ssid']}", file=out)
+        print(f"IP        : {s['ip']}", file=out)
+        print(f"Mask      : {s['mask']}", file=out)
+        print(f"Gateway   : {s['gateway']}", file=out)
+        print(f"DNS       : {s['dns']}", file=out)
 
     def __call__(self, params: list, out=sys.stdout) -> None:
         if not params:
-            print("Error: Wrong usage.", file=out)
+            print('Error: Wrong usage.', file=out)
             return
+        sub, args = params[0], params[1:]
 
-        subcmd = params[0]
+        if sub == 'scan' and not args:
+            print(f"{'SSID':<32}  {'CH':>3}  {'RSSI':>5}  SECURITY", file=out)
+            print(f"{'-' * 32}  ---  -----  ---------", file=out)
+            for n in self.scan():
+                print(f"{n['ssid']:<32}  {n['channel']:>3}  {n['rssi']:>5}  {n['security']}",
+                      file=out)
 
-        if subcmd == 'scan':
-            print(f"{'SSID':<32} {'CH':>3} {'RSSI':>5}  {'SECURITY'}", file=out)
-            print("-" * 60, file=out)
-            for net in self.scan():
-                # if network is hidden, net[0] has empty str
-                ssid = net[0].decode() if net[0] else "(hidden)"
-                ch = net[2]
-                rssi = net[3]
-                sec_raw = net[4]
-                # WPA - Wi-Fi Protected Access
-                sec = "open" if sec_raw == 0 else "WPA/WPA2"
-                print(f"{ssid:<32} {ch:>3} {rssi:>5}  {sec}", file=out)
-
-        elif subcmd == 'connect':
-            if len(params) != 3:
-                print("Error: Wrong usage.", file=out)
+        elif sub == 'connect':
+            if len(args) != 2:
+                print('Error: Wrong usage.', file=out)
                 return
-            print(f"Connecting to {params[1]}...", file=out)
-            res = self.connect(params[1], params[2])
-            if isinstance(res, tuple):
-                print(f"SSID      : {params[1]}", file=out)
-                print(f"IP        : {res[0]}", file=out)
-                print(f"Mask      : {res[1]}", file=out)
-                print(f"Gateway   : {res[2]}", file=out)
-                print(f"DNS       : {res[3]}", file=out)
-            else:
-                print(res, file=out)
+            print(f'Connecting to {args[0]}...', file=out)
+            try:
+                self._print_connection(self.connect(args[0], args[1]), out)
+            except NetworkError as ex:
+                print(f'Error: {ex}', file=out)
 
-        elif subcmd == 'disconnect':
-            if self.disconnect():
-                print("Disconnecting from network...", file=out)
-            else:
-                print("Error: Not connected.", file=out)
+        elif sub == 'disconnect' and not args:
+            try:
+                self.disconnect()
+                print('Disconnecting from network...', file=out)
+            except NetworkError as ex:
+                print(f'Error: {ex}', file=out)
 
-        elif subcmd == 'deactivate':
+        elif sub == 'deactivate' and not args:
             self.deactivate()
-            print("Deactivating interface.", file=out)
+            print('Deactivating interface.', file=out)
 
-        elif subcmd == 'stat':
+        elif sub == 'stat' and not args:
             s = self.stat()
             print(f"Active    : {'yes' if s['active'] else 'no'}", file=out)
             print(f"Status    : {s['status']}", file=out)
             print(f"MAC       : {s['mac']}", file=out)
-            if s['isconnected']:
+            if 'ip' in s:
                 print(f"SSID      : {s['ssid']}", file=out)
-                print(f"IP        : {s['ifconfig'][0]}", file=out)
-                print(f"Mask      : {s['ifconfig'][1]}", file=out)
-                print(f"Gateway   : {s['ifconfig'][2]}", file=out)
-                print(f"DNS       : {s['ifconfig'][3]}", file=out)
+                print(f"Channel   : {s['channel']}", file=out)
+                print(f"RSSI      : {s['rssi']} dBm", file=out)
+                print(f"IP        : {s['ip']}", file=out)
+                print(f"Mask      : {s['mask']}", file=out)
+                print(f"Gateway   : {s['gateway']}", file=out)
+                print(f"DNS       : {s['dns']}", file=out)
+
         else:
-            print("Error: Wrong usage.", file=out)
+            print('Error: Wrong usage.', file=out)

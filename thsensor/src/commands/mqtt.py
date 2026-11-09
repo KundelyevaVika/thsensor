@@ -1,123 +1,136 @@
-import sys
-import ssl
 import json
-from umqtt.simple import MQTTClient
+import sys
+
+from constants import ALIAS_WIFI, MQTT_KEEPALIVE
+from exceptions import NetworkError, MQTTError
 from identity import DEVICE_ID
-from exceptions import MQTTError, NetworkError
-from .base import BaseCommand
 from models.status import Status
+from .base import BaseCommand
 
 
 class MQTT(BaseCommand):
     name = 'mqtt'
     description = 'Manage MQTT client.'
+    usage = (
+        ('mqtt connect', 'Connect to broker from settings.'),
+        ('mqtt disconnect', 'Disconnect from broker.'),
+        ('mqtt pub <topic> <json>', 'Publish JSON message.'),
+    )
 
     def connect(self) -> None:
-        # only if wifi is connected
-        wifi = self.context.devices.get('wifi')
-        if wifi and not wifi.isconnected():
-            raise NetworkError("Not connected to network.")
+        from umqtt.simple import MQTTClient, MQTTException
 
-        # if already connected to broker
+        if not self.context.devices.get(ALIAS_WIFI).isconnected():
+            raise NetworkError('Not connected to network.')
         if self.context.mqtt is not None:
-            raise MQTTError("Already connected to broker.")
+            raise MQTTError('Already connected to broker.')
 
-        # if no info about broker
-        cfg = self.context.settings.mqtt
-        if not cfg.broker:
-            raise MQTTError("MQTT broker is not configured.")
+        settings = self.context.settings
+        cfg = settings.mqtt
+        if cfg.broker is None:
+            raise MQTTError('MQTT broker is not configured.')
 
-        # TLS - Transport Layer Security
-        ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT) if cfg.tls else None
+        ssl_ctx = False
+        if cfg.tls:
+            import ssl
+            # TLS - Transport Layer Security
+            ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            # отключает проверку сертификата сервера
+            ssl_ctx.verify_mode = ssl.CERT_NONE
 
-        # create mqtt client
         client = MQTTClient(
             client_id=DEVICE_ID,
             server=cfg.broker,
             port=cfg.port,
             user=cfg.username,
             password=cfg.password,
-            keepalive=60,
-            ssl=ssl_context
+            keepalive=MQTT_KEEPALIVE,
+            ssl=ssl_ctx,
         )
 
         # set last will
-        will_status = Status(dt=None, status='offline')
-        client.set_last_will(
-            topic=f"{self.context.settings.base_topic()}/status",
-            msg=json.dumps(will_status.model_dump()),
-            retain=True,
-            qos=0
-        )
+        will = Status(dt=None, status='offline').model_dump()
+        client.set_last_will(f'{settings.base_topic()}/status',
+                             json.dumps(will), retain=True, qos=1)
 
         try:
             client.connect()
-            self.context.mqtt = client
-        except (OSError, Exception) as e:
-            raise MQTTError(f"Connection failed: {e}")
+        except MQTTException as ex:
+            raise MQTTError(f'Broker refused connection (code {ex}).')
+        except OSError as ex:
+            raise MQTTError(f'Broker {cfg.broker}:{cfg.port} unreachable ({ex}).')
+
+        self.context.mqtt = client
 
     def disconnect(self) -> None:
-        if self.context.mqtt is None:
-            raise MQTTError("Not connected to broker.")
+        client = self.context.mqtt
+        if client is None:
+            raise MQTTError('Not connected to broker.')
+        self.context.mqtt = None          # aj pri chybe
         try:
-            self.context.mqtt.disconnect()
-        except OSError as e:
-            raise MQTTError(f"Disconnect error: {e}")
-        finally:
-            self.context.mqtt = None
+            client.disconnect()
+        except OSError as ex:
+            raise MQTTError(f'Disconnect failed ({ex}).')
 
     # publish message
     def pub(self, topic: str, message: dict, retain: bool = False, qos: int = 0) -> None:
-        if self.context.mqtt is None:
-            raise MQTTError("Not connected to broker.")
-        # QoS - Quality of Service - how strictly the sender needs to be certain that the message has
-        # reached the recipient
-        # 0 - no more than once
-        # 1 - at least once
         if qos not in (0, 1):
-            raise ValueError("QoS must be 0 or 1.")
-
+            # QoS - Quality of Service - guarantee of broker receiving message
+            # 0 - no confirmation of receiving
+            # 1 - one confirmation of receiving
+            raise ValueError('QoS must be 0 or 1.')
+        client = self.context.mqtt
+        if client is None:
+            raise MQTTError('Not connected to broker.')
         try:
-            # turn Python list into json str
-            payload = json.dumps(message)
-            self.context.mqtt.publish(topic, payload, retain=retain, qos=qos)
-        except OSError as e:
-            raise MQTTError(f"Publish failed: {e}")
+            client.publish(topic, json.dumps(message), retain, qos)
+        except OSError as ex:
+            raise MQTTError(f'Publish failed ({ex}).')
+
 
     def __call__(self, params: list, out=sys.stdout) -> None:
         if not params:
-            print("Error: Wrong usage.", file=out)
+            print('Error: Wrong usage.', file=out)
             return
+        sub, args = params[0], params[1:]
 
-        subcmd = params[0]
-        try:
-            if subcmd == 'connect':
-                if len(params) > 1:
-                    print("Error: 'connect' takes no arguments. Configure broker in settings.json.", file=out)
-                    return
-                print(f"Connecting to {self.context.settings.mqtt.broker}...", file=out)
+        if sub == 'connect' and not args:
+            if not self.context.devices.get(ALIAS_WIFI).isconnected():
+                print('Error: Not connected to network.', file=out)
+                return
+            if self.context.mqtt is None:
+                print(f'Connecting to {self.context.settings.mqtt.broker}...', file=out)
+            try:
                 self.connect()
-                print("Connected.", file=out)
-            elif subcmd == 'disconnect':
-                self.disconnect()
-                print("Disconnected.", file=out)
-            elif subcmd == 'pub':
-                if len(params) < 3:
-                    print("Error: Wrong usage.", file=out)
-                    return
-                topic = params[1]
-                msg_str = " ".join(params[2:])
-                try:
-                    message = json.loads(msg_str)
-                except Exception:
-                    print("Error: Message is not a valid JSON object.", file=out)
-                    return
-                self.pub(topic, message)
-                print(f"Published to {topic}.", file=out)
-            else:
+                print('Connected.', file=out)
+            except (NetworkError, MQTTError) as ex:
+                print(f'Error: {ex}', file=out)
 
-                print("Error: Wrong usage.", file=out)
-        except (MQTTError, NetworkError, ValueError, OSError) as e:
-            print(f"Error: {e}", file=out)
-        except Exception as e:
-            print(f"Error: An unexpected error occurred: {e}", file=out)
+        elif sub == 'disconnect' and not args:
+            try:
+                self.disconnect()
+                print('Disconnected.', file=out)
+            except MQTTError as ex:
+                print(f'Error: {ex}', file=out)
+
+        elif sub == 'pub':
+            if len(args) < 2:
+                print('Error: Wrong usage.', file=out)
+                return
+            topic = args[0]
+            try:
+                # convert Python list to json message
+                message = json.loads(' '.join(args[1:]))
+                if not isinstance(message, dict):
+                    raise ValueError
+            except ValueError:
+                print('Error: Message is not a valid JSON object.', file=out)
+                return
+            try:
+                self.pub(topic, message)
+                print(f'Published to {topic}.', file=out)
+            except MQTTError as ex:
+                print(f'Error: {ex}', file=out)
+
+        else:
+            print('Error: Wrong usage.', file=out)
