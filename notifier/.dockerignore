@@ -1,0 +1,14 @@
+# environment variables with secrets
+*.env
+
+# virtual environment
+.venv/
+
+# git repository
+.git/
+
+# python cache
+__pycache__/
+
+# PyCharm settings
+.idea/
