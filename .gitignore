@@ -1,0 +1,8 @@
+# personal files: lecture notes, archives, images
+/*.docx
+/*.txt
+/*.gif
+/*.zip
+
+# Python cache
+__pycache__/

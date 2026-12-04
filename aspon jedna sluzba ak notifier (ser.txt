@@ -1,2 +1,0 @@
-aspon jedna sluzba ak notifier (service)
-spatna vazba
