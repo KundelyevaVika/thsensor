@@ -1,10 +1,19 @@
-{% args title, values, error %}
+{% args title, values, error, commissioned %}
 <!-- settings page -->
 <!-- needs header.html -->
 {% include "header.html" title %}
     <h1>{{ title }}</h1>
     {% if error %}
     <p><mark>{{ error }}</mark></p>
+    {% endif %}
+    {% if commissioned %}
+    <article>
+        <p><strong>Settings were verified and saved.</strong>
+        Restart the device to start normal operation.</p>
+        <form method="post" action="/restart">
+            <button type="submit">Restart</button>
+        </form>
+    </article>
     {% endif %}
     <form method="post" action="/settings">
         <fieldset>
@@ -58,6 +67,9 @@
             </label>
             <label>NTP server
                 <input type="text" name="ntp.server" value="{{ values['ntp.server'] }}">
+            </label>
+            <label>Measurement interval (s)
+                <input type="number" name="measurement.interval" min="1" value="{{ values['measurement.interval'] }}">
             </label>
             <label>Access point password
                 <input type="password" name="ap.password" minlength="8" placeholder="leave empty to keep">

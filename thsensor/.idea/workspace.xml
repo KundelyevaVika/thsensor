@@ -1,54 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="AutoImportSettings">
-    <option name="autoReloadType" value="ALL" />
+    <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f1676180-b668-434e-9ad7-a552a1c584ac" name="Changes" comment="">
+    <list default="true" id="809ecbf1-cf17-4292-b367-8ac010be7af4" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../cvicenie_1/.idea/cvicenie_1.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/micropython-tools-settings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/micropython-tools-settings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/thsensor.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/thsensor.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/changelog.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/commands.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/commands.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/devices.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/devices.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/help.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/help.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/commands/measure.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/measure.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/commands/mqtt.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/mqtt.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/commands/net.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/net.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/pip.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/pip.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/reset.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/reset.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/rtc.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/rtc.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/uptime.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/uptime.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/version.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/version.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/constants.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/constants.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/context.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/exceptions.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/exceptions.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/hw/button.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/button.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/cyw43439.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/cyw43439.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/dht11.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/dht11.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/hw/ds3231.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/ds3231.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/mixins/inputs/button.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/mixins/inputs/button.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/serial_port.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/serial_port.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/ws2812b.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/ws2812b.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/identity.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/identity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/hw/mixins/actuators/alarm.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/mixins/actuators/alarm.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/metric.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/metric.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/models/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/status.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/status.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/telemetry.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/telemetry.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/models/validators.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/validators.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/connect_network.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/connect_network.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/disconnect_network.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/disconnect_network.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/factory_reset.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/factory_reset.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parser.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/states/commissioning.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/commissioning.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/init.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/init.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/measurement.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/measurement.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/publish_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/publish_data.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/service_terminal.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/service_terminal.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/sleep.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/sleep.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/version.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/version.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stubs/umqtt/simple.py" beforeDir="false" afterPath="$PROJECT_DIR$/stubs/umqtt/simple.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/uv.lock" beforeDir="false" afterPath="$PROJECT_DIR$/uv.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/web/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/web/routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/web/templates/commissioning.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/web/templates/commissioning.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/web/templates/settings.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/web/templates/settings.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -68,22 +53,22 @@
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000020814334862" />
-      <entry key="S2" value="1.0409513602784013" />
-      <entry key="S5" value="1.4171161888155472" />
-      <entry key="S10" value="2.061193152889331" />
-      <entry key="S30" value="3.0975771307268523" />
-      <entry key="S60" value="3.525096497918512" />
-      <entry key="M2" value="4.02159860708152" />
-      <entry key="M5" value="5.295873249616965" />
-      <entry key="M10" value="8.111955147232056" />
-      <entry key="M15" value="17.004610831742507" />
-      <entry key="M30" value="78.51163326827132" />
-      <entry key="H1" value="229.13062228834906" />
-      <entry key="H2" value="443.75539987789534" />
-      <entry key="H4" value="685.2333231127838" />
-      <entry key="D1" value="1738.4385070111055" />
-      <entry key="W1" value="4181.503233554119" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0000000006576288" />
+      <entry key="S60" value="1.0000676021548818" />
+      <entry key="M2" value="1.0217333007145473" />
+      <entry key="M5" value="1.694722265598616" />
+      <entry key="M10" value="3.20515050419636" />
+      <entry key="M15" value="4.2408171023234775" />
+      <entry key="M30" value="5.762932813133276" />
+      <entry key="H1" value="6.77411980933743" />
+      <entry key="H2" value="7.357579524300618" />
+      <entry key="H4" value="7.671060696611717" />
+      <entry key="D1" value="7.944071406207543" />
+      <entry key="W1" value="7.991982704560971" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -94,41 +79,41 @@
       <entry key="S30" value="0.0" />
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
-      <entry key="M5" value="3.3734948180841554E-190" />
-      <entry key="M10" value="4.084074971462978E-95" />
-      <entry key="M15" value="2.0272513707308993E-63" />
-      <entry key="M30" value="1.036234176166439E-31" />
-      <entry key="H1" value="8.318649140239453E-16" />
-      <entry key="H2" value="8.466932898120081E-8" />
-      <entry key="H4" value="9.75616917710632E-4" />
-      <entry key="D1" value="7.336313652484928" />
-      <entry key="W1" value="68.4153243676985" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
       <entry key="MS100" value="0.9592641193252643" />
-      <entry key="MS500" value="0.991718792071138" />
-      <entry key="S2" value="1.038775719393687" />
-      <entry key="S5" value="1.415893207327964" />
-      <entry key="S10" value="2.0602839736857157" />
-      <entry key="S30" value="3.097114925410486" />
-      <entry key="S60" value="3.524832098933478" />
-      <entry key="M2" value="4.021443983838952" />
-      <entry key="M5" value="5.295781254861358" />
-      <entry key="M10" value="8.111823319637672" />
-      <entry key="M15" value="17.004352697258877" />
-      <entry key="M30" value="78.51100025835918" />
-      <entry key="H1" value="229.12976363227523" />
-      <entry key="H2" value="443.7546215030966" />
-      <entry key="H4" value="685.2337148561757" />
-      <entry key="D1" value="1745.7744108531424" />
-      <entry key="W1" value="4249.918151960335" />
+      <entry key="MS500" value="0.9917167307382933" />
+      <entry key="S2" value="0.9979227189990506" />
+      <entry key="S5" value="0.999168569213607" />
+      <entry key="S10" value="0.9995841981612189" />
+      <entry key="S30" value="0.9998613808274457" />
+      <entry key="S60" value="0.9999981594798562" />
+      <entry key="M2" value="1.0216783202571107" />
+      <entry key="M5" value="1.6944533882979826" />
+      <entry key="M10" value="3.204741413427304" />
+      <entry key="M15" value="4.240419295396962" />
+      <entry key="M30" value="5.762642191917712" />
+      <entry key="H1" value="6.773944080784893" />
+      <entry key="H2" value="7.35748289133627" />
+      <entry key="H4" value="7.6710100254523095" />
+      <entry key="D1" value="7.9440626193171395" />
+      <entry key="W1" value="7.991981440725566" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 8,
-  &quot;fromUser&quot;: false
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 8
 }</component>
-  <component name="ProjectId" id="3Jwlr1E4LezJmgVSNyDXOftHhYy" />
+  <component name="ProjectId" id="3MT8GetA7CF29HvQLeRggUYjtwB" />
   <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="1" id="Add" />
   </component>
@@ -136,54 +121,32 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;MicroPython Tools.Execute playground.py.executor&quot;: &quot;Run&quot;,
-    &quot;MicroPython Tools.Upload.executor&quot;: &quot;Run&quot;,
-    &quot;MicroPython Tools.playground.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.constants.executor&quot;: &quot;Run&quot;,
-    &quot;Python.context.executor&quot;: &quot;Run&quot;,
-    &quot;Python.init.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main.executor&quot;: &quot;Run&quot;,
-    &quot;Python.playground.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/vikto/Desktop/Univerzita/3_year/Internet_veci_a_chytre_zaradenia/thsensor&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "MicroPython Tools.Upload.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/Users/vikto/Desktop/Univerzita/3_year/Internet_veci_a_chytre_zaradenia/thsensor",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "dev.micropythontools.configurable",
+    "to.speed.mode.migration.done": "true"
   }
-}</component>
-  <component name="RecentsManager">
-    <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\vikto\Desktop\Univerzita\3_year\Internet_veci_a_chytre_zaradenia\thsensor" />
-      <recent name="C:\Users\vikto\Desktop\Univerzita\3_year\Internet_veci_a_chytre_zaradenia\thsensor\src\states" />
-    </key>
-  </component>
-  <component name="RunAnythingCache">
-    <option name="myCommands">
-      <command value="run" />
-    </option>
-  </component>
-  <component name="RunManager" selected="MicroPython Tools.Upload">
-    <configuration name="Execute playground.py" type="micropython-tools-configuration-type" factoryName="micropython-tools-execute-configuration">
-      <option name="path" value="C:\Users\vikto\Desktop\Univerzita\3_year\Internet_veci_a_chytre_zaradenia\thsensor\src\playground.py" />
-      <method v="2" />
-    </configuration>
+}]]></component>
+  <component name="RunManager">
     <configuration name="Upload" type="micropython-tools-configuration-type" factoryName="micropython-tools-upload-configuration">
       <option name="exclusionsMigrated" value="true" />
       <option name="migrated" value="true" />
@@ -192,23 +155,14 @@
           <entry key="C:\Users\vikto\Desktop\Univerzita\3_year\Internet_veci_a_chytre_zaradenia\thsensor\src" value="/" />
         </map>
       </option>
-      <method v="2" />
-    </configuration>
-    <configuration name="playground" type="micropython-tools-configuration-type" factoryName="micropython-tools-upload-configuration">
-      <option name="exclusionsMigrated" value="true" />
-      <option name="migrated" value="true" />
-      <option name="pathMappings">
-        <map>
-          <entry key="C:\Users\vikto\Desktop\Univerzita\3_year\Internet_veci_a_chytre_zaradenia\thsensor\src\playground.py" value="/" />
-        </map>
+      <option name="syncExcludedPaths">
+        <list>
+          <option value="/data" />
+        </list>
       </option>
+      <option name="synchronize" value="true" />
       <method v="2" />
     </configuration>
-    <list>
-      <item itemvalue="MicroPython Tools.Execute playground.py" />
-      <item itemvalue="MicroPython Tools.Upload" />
-      <item itemvalue="MicroPython Tools.playground" />
-    </list>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
@@ -219,45 +173,15 @@
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="f1676180-b668-434e-9ad7-a552a1c584ac" name="Changes" comment="" />
-      <created>1790580206892</created>
+      <changelist id="809ecbf1-cf17-4292-b367-8ac010be7af4" name="Changes" comment="" />
+      <created>1795363114621</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1790580206892</updated>
-      <workItem from="1790580207902" duration="8494000" />
-      <workItem from="1790952941366" duration="53000" />
-      <workItem from="1790953088025" duration="1081000" />
-      <workItem from="1791012637483" duration="122000" />
-      <workItem from="1791016756587" duration="4845000" />
-      <workItem from="1791022077130" duration="1549000" />
-      <workItem from="1791119016645" duration="4618000" />
-      <workItem from="1791140095789" duration="30000" />
-      <workItem from="1791185073515" duration="3836000" />
-      <workItem from="1791272385075" duration="30000" />
-      <workItem from="1791359007374" duration="12214000" />
-      <workItem from="1791788642765" duration="5089000" />
-      <workItem from="1791795900908" duration="15000" />
-      <workItem from="1791875481212" duration="44000" />
-      <workItem from="1791901512085" duration="4739000" />
-      <workItem from="1791971527874" duration="9811000" />
-      <workItem from="1791991141837" duration="5632000" />
-      <workItem from="1792006915324" duration="2177000" />
-      <workItem from="1792048567196" duration="10958000" />
-      <workItem from="1792064003450" duration="251000" />
-      <workItem from="1792177239729" duration="764000" />
-      <workItem from="1792337247539" duration="2777000" />
-      <workItem from="1792393410582" duration="18000" />
-      <workItem from="1792480084634" duration="23000" />
+      <updated>1795363114621</updated>
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
-  </component>
-  <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/thsensor$context.coverage" NAME="context Coverage Results" MODIFIED="1790582413926" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
-    <SUITE FILE_PATH="coverage/thsensor$main.coverage" NAME="main Coverage Results" MODIFIED="1790582623759" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
-    <SUITE FILE_PATH="coverage/thsensor$constants.coverage" NAME="constants Coverage Results" MODIFIED="1790582591614" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src" />
-    <SUITE FILE_PATH="coverage/thsensor$init.coverage" NAME="init Coverage Results" MODIFIED="1790582618678" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/src/states" />
   </component>
 </project>

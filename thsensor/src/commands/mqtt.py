@@ -6,6 +6,7 @@ from exceptions import NetworkError, MQTTError
 from identity import DEVICE_ID
 from models.status import Status
 from .base import BaseCommand
+import gc
 
 
 class MQTT(BaseCommand):
@@ -15,9 +16,12 @@ class MQTT(BaseCommand):
         ('mqtt connect', 'Connect to broker from settings.'),
         ('mqtt disconnect', 'Disconnect from broker.'),
         ('mqtt pub <topic> <json>', 'Publish JSON message.'),
+        ('mqtt clear <topic>', 'Remove retained message from topic.'),
     )
 
     def connect(self) -> None:
+        # TLS handshake needs a big continuous block of RAM -> free memory first
+        gc.collect()
         from umqtt.simple import MQTTClient, MQTTException
 
         if not self.context.devices.get(ALIAS_WIFI).isconnected():
@@ -87,6 +91,18 @@ class MQTT(BaseCommand):
         except OSError as ex:
             raise MQTTError(f'Publish failed ({ex}).')
 
+    # remove retained message from the topic
+    # empty message + retain=True -> broker deletes the stored message
+    def clear(self, topic: str) -> None:
+        client = self.context.mqtt
+        if client is None:
+            raise MQTTError('Not connected to broker.')
+        try:
+            # qos 0 -> doesn't wait for answer -> can be called from on_message
+            client.publish(topic, b'', True, 0)
+        except OSError as ex:
+            raise MQTTError(f'Clear failed ({ex}).')
+
 
     def __call__(self, params: list, out=sys.stdout) -> None:
         if not params:
@@ -129,6 +145,16 @@ class MQTT(BaseCommand):
             try:
                 self.pub(topic, message)
                 print(f'Published to {topic}.', file=out)
+            except MQTTError as ex:
+                print(f'Error: {ex}', file=out)
+
+        elif sub == 'clear':
+            if len(args) != 1:
+                print('Error: Wrong usage.', file=out)
+                return
+            try:
+                self.clear(args[0])
+                print(f'Cleared {args[0]}.', file=out)
             except MQTTError as ex:
                 print(f'Error: {ex}', file=out)
 

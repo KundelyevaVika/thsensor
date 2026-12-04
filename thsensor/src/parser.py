@@ -19,10 +19,8 @@ class Parser:
         parser = Parser()
         parser.register(MyCommand(context))
 
-        result = parser.parse('mycommand arg1 arg2')
-        if result:
-            cmd, params = result
-            cmd(params)
+        cmd, params = parser.parse('mycommand arg1 arg2')
+        cmd(params)
 
     References:
         https://dev.to/dentedlogic/stop-writing-giant-if-else-chains-master-the-python-registry-pattern-ldm

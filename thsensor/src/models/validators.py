@@ -90,3 +90,8 @@ def topic_prefix(value: str) -> None:
     if not value or '+' in value or '#' in value or value.startswith('/') \
             or value.endswith('/') or '//' in value:
         raise ValueError(f'Invalid topic prefix "{value}".')
+
+def positive(value: int, name: str = 'Value') -> None:
+    """Checks that the value is a positive number."""
+    if value <= 0:
+        raise ValueError(f'{name} must be a positive number.')

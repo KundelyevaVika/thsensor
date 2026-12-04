@@ -74,6 +74,8 @@ class Net(BaseCommand):
 
         start = ticks_ms()
         while ticks_diff(ticks_ms(), start) < timeout * 1000:
+            # connecting is up to 10 s usually - watchdog timer 8 s
+            self.context.feed()
             status = wifi.status()
             if status == network.STAT_GOT_IP:
                 return self.stat()

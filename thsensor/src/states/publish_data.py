@@ -4,7 +4,7 @@ from exceptions import MQTTError
 from models.metric import Metric
 from models.telemetry import Telemetry
 from .base import BaseState
-from .disconnect_network import DisconnectNetwork
+from .ota import OTA
 
 
 class PublishData(BaseState):
@@ -35,6 +35,12 @@ class PublishData(BaseState):
             ],
         )
 
+        # battery metric only when running on battery (see Measurement)
+        if 'battery' in values:
+            telemetry.metrics.append(
+                Metric(dt=values['dt'], name='battery',
+                       value=values['battery'], units='V'))
+
         try:
             # publish measurement
             MQTT(self.context).pub(f'{settings.base_topic()}/data',
@@ -42,4 +48,4 @@ class PublishData(BaseState):
         except MQTTError as ex:
             print(f'Publishing failed: {ex}')
 
-        return DisconnectNetwork(self.context)
+        return OTA(self.context)

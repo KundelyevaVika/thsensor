@@ -30,3 +30,27 @@ class MQTTError(DeviceError):
 
 class SensorError(DeviceError):
     """Measurement failed (e.g. the sensor does not respond)."""
+
+
+class CommandError(DeviceError):
+    """The command of the service terminal can not be executed
+    (e.g. wrong usage or unknown subcommand).
+
+    Commands raise this exception instead of printing the error. The caller
+    decides how to present it: the service terminal prints "Error: <message>",
+    a remote command reports the message in the result of processing.
+    """
+
+
+class UsageError(CommandError):
+    """The command was called incorrectly (e.g. wrong number of parameters,
+    unknown subcommand)."""
+
+
+class ExecutionError(CommandError):
+    """The command was called correctly, but could not be carried out
+    (e.g. settings file not found).
+
+    Errors of the operations (e.g. NetworkError, MQTTError) are not
+    translated to this exception, the command lets them pass through.
+    """

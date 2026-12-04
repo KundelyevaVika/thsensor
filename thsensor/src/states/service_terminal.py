@@ -14,6 +14,8 @@ from commands.version import Version
 from constants import ALIAS_DIAG_LED, ALIAS_SERIAL
 from models.settings import Settings as SettingsModel
 from .base import BaseState
+from commands.blink import Blink
+from commands.power import Power
 
 SERVICE_COLOR = (5, 5, 5)
 
@@ -33,10 +35,11 @@ class ServiceTerminal(BaseState):
 
         parser = self.context.parser
         # register and parse all commands
-        for command in (Version, Devices, Uptime, Reset, Measure, Commands, Help,  # lab 3
-                        Settings, Net, RTC, Pip,                                   # lab 4
-                        MQTT,                                                      # lab 5
-                        AP):                                                       # lab 6
+        for command in (Version, Devices, Uptime, Reset, Measure, Commands, Help,
+                        Settings, Net, RTC, Pip,
+                        MQTT, Blink,
+                        AP,
+                        Power):
             parser.register(command(self.context))
 
     def exec(self):

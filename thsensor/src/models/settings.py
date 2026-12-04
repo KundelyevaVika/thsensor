@@ -2,7 +2,7 @@ from constants import DEVICE_TYPE
 from hw.mixins.sensors.temperature import TemperatureUnit
 from identity import DEVICE_ID
 from .base import BaseModel, Field, validator
-from .validators import one_of, min_length, hostname, port, topic_prefix
+from .validators import one_of, min_length, hostname, port, topic_prefix, positive
 
 
 class WiFi(BaseModel):
@@ -31,7 +31,7 @@ class MQTT(BaseModel):
     username: str = Field(default=None, type=str, optional=True)
     password: str = Field(default=None, type=str, optional=True)
     tls: bool = False
-    topic_prefix: str = DEVICE_TYPE
+    topic_prefix: str = 'kpi/caprica/thsensor'
 
     @validator('broker')
     def check_host(self, value):
@@ -68,6 +68,13 @@ class Admin(BaseModel):
     def check_password(self, value):
         min_length(value, 8, 'Password')
 
+class Measurement(BaseModel):
+    # how long it takes between measurements
+    interval: int = 900
+
+    @validator('interval')
+    def check_interval(self, value):
+        positive(value, 'Measurement interval')
 
 class Settings(BaseModel):
     wifi: WiFi = Field(default_factory=WiFi, type=WiFi)
@@ -76,6 +83,7 @@ class Settings(BaseModel):
     mqtt: MQTT = Field(default_factory=MQTT, type=MQTT)
     ap: AP = Field(default_factory=AP, type=AP)
     admin: Admin = Field(default_factory=Admin, type=Admin)
+    measurement: Measurement = Field(default_factory=Measurement, type=Measurement)
 
     @validator('units')
     def check_units(self, value):

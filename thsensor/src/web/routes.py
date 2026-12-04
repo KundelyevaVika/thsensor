@@ -8,6 +8,7 @@ from commands.ap import AP
 from identity import DEVICE_ID
 from models.settings import Settings, Admin
 from version import VERSION
+import machine
 
 # there are 3 places to write smth:
 # - 2 forms: administrator to fill in a form and settings to enter settings
@@ -115,6 +116,7 @@ def form_values(settings: Settings) -> dict:
         'mqtt.topic_prefix': s(settings.mqtt.topic_prefix),
         'units': settings.units,
         'ntp.server': s(settings.ntp.server),
+        'measurement.interval': s(settings.measurement.interval),
     }
 
 
@@ -145,6 +147,7 @@ def build_settings(current: Settings, form) -> Settings:
 
     data['units'] = form.get('units', '')
     data['ntp']['server'] = text('ntp.server')
+    data['measurement']['interval'] = to_int(form, 'measurement.interval', 'Measurement interval')
 
     # if no password - password is the same
     for section in ('wifi', 'mqtt', 'ap'):
@@ -157,9 +160,9 @@ def build_settings(current: Settings, form) -> Settings:
 
 
 # create settings page
-def settings_page(values, error=None):
+def settings_page(values, error=None, commissioned=False):
     return Template('settings.html').render(title='Settings',
-                                            values=values, error=error)
+                                            values=values, error=error, commissioned=commissioned)
 
 
 @app.get('/settings')
@@ -170,7 +173,7 @@ async def settings_form(request):
     ctx = request.app.context
     error = ctx.commissioning_error
     ctx.commissioning_error = None
-    return settings_page(form_values(ctx.settings), error)
+    return settings_page(form_values(ctx.settings), error, ctx.commissioned)
 
 
 @app.post('/settings')
@@ -193,6 +196,19 @@ async def settings_save(request):
     # show info page while waiting
     return Template('commissioning.html').render(title='Commissioning',
                                                  ssid=AP(ctx).ssid())
+
+@app.post('/restart')
+@auth
+# restart device after successful commissioning
+async def restart(request):
+    # restart with delay, so the browser gets the page first
+    asyncio.create_task(reset_later())
+    return Template('restart.html').render(title='Restart')
+
+# wait 1 sec, then hard reset
+async def reset_later():
+    await asyncio.sleep(1)
+    machine.reset()
 
 # wait 1 sec
 async def shutdown_later(server):

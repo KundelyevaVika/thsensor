@@ -1,0 +1,11 @@
+{% args title %}
+<!-- info page shown before restart -->
+<!-- needs header.html -->
+{% include "header.html" title %}
+    <h1>{{ title }}</h1>
+    <article>
+        <p>The device is restarting and starts normal operation.
+        The access point will be turned off.</p>
+    </article>
+<!-- needs footer.html -->
+{% include "footer.html" %}

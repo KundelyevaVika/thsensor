@@ -9,7 +9,14 @@ from .base import BaseState
 from .factory_reset import FactoryReset
 from .measurement import Measurement
 from .service_terminal import ServiceTerminal
+import machine
+from machine import WDT
+WDT_TIMEOUT = 8000 # 8 s for watchdog timer
 
+# ISR - обработчик прерывания
+# there's a block GPIO inside microcontroller - continuously checks if voltage dropped
+def restart(pin):
+    machine.reset()
 
 class Init(BaseState):
     def enter(self):
@@ -45,6 +52,12 @@ class Init(BaseState):
             return FactoryReset(self.context)
         short_press = duration >= SHORT_PRESS_DURATION
 
+        # wait for bouncing of button to end
+        sleep_ms(50)
+        # from now, every press restarts Device
+        # register interruption handler
+        self.context.devices.get(ALIAS_CONTROL_BTN).on_press(restart)
+
         try:
             SettingsCommand(self.context).load()
         except Exception as ex:
@@ -58,6 +71,11 @@ class Init(BaseState):
         if short_press:
             from .configuration import Configuration
             return Configuration(self.context)
+
+        # initialize watchdog var
+        # turn on watchdog timer
+        # turn on only before the normal run of program
+        self.context.wdt = WDT(timeout=WDT_TIMEOUT)
 
         return Measurement(self.context)
 

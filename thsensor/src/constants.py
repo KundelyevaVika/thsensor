@@ -1,5 +1,6 @@
 # device
 DEVICE_TYPE     = 'thsensor'  # type of the device (e.g. default prefix of MQTT topics)
+CPU_FREQ        = 125_000_000  # working frequency of the microcontroller in Hz (works on RP2040 and RP2350)
 
 # pins configuration
 DHT_PIN         = 3

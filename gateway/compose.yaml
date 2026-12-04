@@ -1,0 +1,49 @@
+# the docker itself
+
+services:
+
+  # mqtt broker (is connected through mqtt client)
+  mosquitto:
+    image: eclipse-mosquitto
+    # if container dies
+    restart: always
+    ports:
+    # computer port - container port
+      - 1883:1883
+    volumes:
+    # read only (ro)
+    # get files for correct work
+      - ./configs/mosquitto/config:/mosquitto/config:ro
+      - ./configs/mosquitto/certs:/mosquitto/certs:ro
+
+  # mqtt client (creates website)
+  mqtt-explorer:
+    image: smeagolworms4/mqtt-explorer
+    restart: always
+    ports:
+      - 4000:4000
+    volumes:
+      - ./configs/mqtt-explorer:/mqtt-explorer/config
+  
+  # ntp server
+  chrony:
+    image: cturra/ntp
+    restart: always
+    ports:
+      # udp port - not tcp
+      - 123:123/udp
+    environment:
+      # where to take time
+      - NTP_SERVERS=ntp.tuke.sk,pool.ntp.org
+
+  # translates bluetooth format
+  nodered:
+    image: nodered/node-red
+    restart: always
+    ports:
+      - 1880:1880
+    volumes:
+      - nodered:/data
+
+volumes:
+  nodered:

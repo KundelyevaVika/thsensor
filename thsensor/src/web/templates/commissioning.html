@@ -9,8 +9,9 @@
         the time and connects to the MQTT broker. The diagnostic LED is cyan.</p>
         <ul>
             <!-- regular text: just explains user what will be next -->
-            <li><strong>Success</strong> – settings are saved and the device restarts
-            into normal operation.</li>
+            <li><strong>Success</strong> – settings are saved and the LED turns orange again.
+            Reconnect to <strong>{{ ssid }}</strong>, open <a href="/settings">/settings</a>
+            and press <em>Restart</em>.</li>
             <li><strong>Failure</strong> – the LED turns orange again. Reconnect to the
             network <strong>{{ ssid }}</strong>, open <a href="/settings">/settings</a>
             and you will see the error.</li>

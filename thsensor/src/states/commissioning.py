@@ -1,5 +1,3 @@
-import machine
-
 from commands.mqtt import MQTT
 from commands.net import Net
 from commands.rtc import RTC
@@ -9,7 +7,18 @@ from hw.mixins.actuators.colorlight import Color
 from exceptions import NetworkError, MQTTError
 from models.status import Status
 from .base import BaseState
+import gc
+import sys
 
+def free_web_memory():
+    for name in list(sys.modules):
+        if name.startswith(('web', 'microdot', 'utemplate', 'states.configuration')):
+            del sys.modules[name]
+    # package 'states' keeps a reference to submodule configuration -> remove it too
+    states = sys.modules.get('states')
+    if states is not None and hasattr(states, 'configuration'):
+        delattr(states, 'configuration')
+    gc.collect()
 
 # class to check entered settings on web in practice
 class Commissioning(BaseState):
@@ -32,7 +41,10 @@ class Commissioning(BaseState):
         net.deactivate()
 
     def exec(self):
+        # web server stays in RAM after Configuration -> unload it, TLS needs a big free block
+        free_web_memory()
         settings = self.context.settings
+        self.context.commissioned = False
         try:
             # connect to network
             if settings.wifi.ssid is None:
@@ -67,8 +79,10 @@ class Commissioning(BaseState):
 
         # success - save settings in file
         SettingsCommand(self.context).save()
-        # reset machine
-        machine.reset()
+        # mark success so Configuration show it on web page
+        self.context.commissioned = True
+        from .configuration import Configuration
+        return Configuration(self.context)
 
     def exit(self):
         pass

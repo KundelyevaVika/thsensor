@@ -39,10 +39,6 @@ class Measure(BaseCommand):
             raise SensorError(f'Sensor does not respond ({ex}).')
 
     def __call__(self, params: list, out=sys.stdout) -> None:
-        try:
-            v = self.measure()
-        except SensorError as ex:
-            print(f'Error: {ex}', file=out)
-            return
+        v = self.measure()
         print(f"Temperature : {v['temperature']} {v['symbol']}", file=out)
         print(f"Humidity    : {v['humidity']} %", file=out)
