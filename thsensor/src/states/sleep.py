@@ -5,7 +5,7 @@ from constants import ALIAS_DIAG_LED, ALIAS_RTC, RTC_ALARM_PIN
 from hw.mixins.actuators.alarm import AlarmRepeat
 from .base import BaseState
 
-# sleep in short chunks and feed the watchdog after each (WDT timeout is 8 s)
+# sleep in short chunks and feed the watchdog after each (WDT timeout is 16 s)
 WDT_CHUNK_MS = 5000
 # if the next measurement is closer than this, skip to the one after
 # (the alarm could ring before we fall asleep and we would miss it)

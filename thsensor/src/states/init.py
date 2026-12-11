@@ -11,7 +11,7 @@ from .measurement import Measurement
 from .service_terminal import ServiceTerminal
 import machine
 from machine import WDT
-WDT_TIMEOUT = 8000 # 8 s for watchdog timer
+WDT_TIMEOUT = 16000  # ms; max. on RP2350 is ~16.7 s, TLS handshake takes several seconds
 
 # ISR - обработчик прерывания
 # there's a block GPIO inside microcontroller - continuously checks if voltage dropped

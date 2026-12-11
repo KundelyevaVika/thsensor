@@ -8,6 +8,10 @@ from models.status import Status
 from .base import BaseCommand
 import gc
 
+# max. time (s) for every socket operation while connecting; without it an unreachable
+# broker blocks for tens of seconds and the watchdog (16 s) resets the device
+CONNECT_TIMEOUT = 5
+
 
 class MQTT(BaseCommand):
     name = 'mqtt'
@@ -58,7 +62,7 @@ class MQTT(BaseCommand):
                              json.dumps(will), retain=True, qos=1)
 
         try:
-            client.connect()
+            client.connect(timeout=CONNECT_TIMEOUT)
         except MQTTException as ex:
             raise MQTTError(f'Broker refused connection (code {ex}).')
         except OSError as ex:

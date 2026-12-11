@@ -29,6 +29,8 @@ class ConnectNetwork(BaseState):
 
         # synchronize time
         rtc = RTC(self.context)
+        # WiFi connect is over, NTP can take a while
+        self.context.feed()
         try:
             rtc.sync()
             print("Time was synchronized")
@@ -36,6 +38,8 @@ class ConnectNetwork(BaseState):
             print(f'Time not synchronized: {ex}')
 
         mqtt = MQTT(self.context)
+        # TLS handshake can take several seconds, watchdog can't be fed during it
+        self.context.feed()
         try:
             mqtt.connect()
             print("Connected to broker")

@@ -110,7 +110,6 @@ class OTA(BaseState):
 
     # ---------- receiving ----------
     # called by umqtt from check_msg() for every received message
-    # called by umqtt from check_msg() for every received message
     def on_message(self, topic: bytes, message: bytes):
         topic = topic.decode()
         # empty message = our own "clear" came back from broker -> ignore

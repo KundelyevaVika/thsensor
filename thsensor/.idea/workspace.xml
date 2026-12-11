@@ -5,35 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="809ecbf1-cf17-4292-b367-8ac010be7af4" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/../cvicenie_1/.idea/cvicenie_1.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/micropython-tools-settings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/micropython-tools-settings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/thsensor.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/thsensor.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/measure.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/measure.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/commands/mqtt.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/mqtt.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/commands/net.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/commands/net.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/constants.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/constants.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/context.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/exceptions.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/exceptions.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/button.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/button.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/ds3231.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/ds3231.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hw/mixins/actuators/alarm.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hw/mixins/actuators/alarm.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/validators.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/validators.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/parser.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/parser.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/commissioning.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/commissioning.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/states/connect_network.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/connect_network.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/init.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/init.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/measurement.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/measurement.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/publish_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/publish_data.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/states/service_terminal.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/service_terminal.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/states/ota.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/ota.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/states/sleep.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/states/sleep.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/version.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/version.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/web/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/web/routes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/web/templates/commissioning.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/web/templates/commissioning.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/web/templates/settings.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/web/templates/settings.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -121,31 +99,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "MicroPython Tools.Upload.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "last_opened_file_path": "C:/Users/vikto/Desktop/Univerzita/3_year/Internet_veci_a_chytre_zaradenia/thsensor",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "dev.micropythontools.configurable",
-    "to.speed.mode.migration.done": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;MicroPython Tools.Upload.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/vikto/Desktop/Univerzita/3_year/Internet_veci_a_chytre_zaradenia/thsensor&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;dev.micropythontools.configurable&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager">
     <configuration name="Upload" type="micropython-tools-configuration-type" factoryName="micropython-tools-upload-configuration">
       <option name="exclusionsMigrated" value="true" />

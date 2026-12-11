@@ -3,7 +3,7 @@
   <component name="MicroPythonTools">
     <option name="activeWebReplPresetId" value="a1e6022a-d332-47a8-a636-9595cae190a8" />
     <option name="pluginEnabled" value="true" />
-    <option name="portName" value="COM10" />
+    <option name="portName" value="COM4" />
     <option name="webReplPresets">
       <map>
         <entry key="a1e6022a-d332-47a8-a636-9595cae190a8" value="{&quot;id&quot;:&quot;a1e6022a-d332-47a8-a636-9595cae190a8&quot;,&quot;name&quot;:&quot;Default&quot;}" />
